@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>منصة ينبع التعليمية | YNB3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #3b82f6; }
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: #050505; 
+            color: #ffffff; 
+            margin: 0; 
+            /* منع التظليل الأزرق عند الضغط في الأيفون */
+            -webkit-tap-highlight-color: transparent; 
+            /* تحسين تنعيم الخطوط */
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* تحسين التوافق مع Safari iPhone */
+        .glass { 
+            background: rgba(255, 255, 255, 0.03); 
+            -webkit-backdrop-filter: blur(15px); 
+            backdrop-filter: blur(15px); 
+            border: 1px solid rgba(255,255,255,0.1); 
+        }
+
+        .active-tab { border-bottom: 3px solid var(--primary); color: var(--primary); }
+        .hidden-section { display: none !important; }
+        
+        /* تحسين شكل المدخلات في الأيفون ومنع الـ default styling */
+        input { 
+            outline: none; 
+            transition: all 0.3s ease; 
+            -webkit-appearance: none;
+            border-radius: 1rem;
+        }
+        input:focus { border-color: var(--primary); }
+        
+        /* أنيميشن بسيط */
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* تخصيص السكرول بار */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <section id="authPage" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(circle_at_top,_#1e3a8a33,_#000)]">
+        <div class="glass w-full max-w-md p-8 rounded-[2.5rem] shadow-2xl fade-in">
+            <div class="text-center mb-8">
+                <h1 class="text-5xl font-black italic text-blue-500 mb-2">يـنـبـع</h1>
+                <p class="text-gray-400 text-sm italic">طريقك لاحتراف التجارة الحقيقية</p>
+            </div>
+            
+            <div class="flex justify-around mb-8 border-b border-white/5 text-lg font-bold">
+                <button onclick="toggleAuth('login')" id="loginTab" class="pb-2 active-tab flex-1">دخول</button>
+                <button onclick="toggleAuth('register')" id="registerTab" class="pb-2 text-gray-500 flex-1">حساب جديد</button>
+            </div>
+
+            <div id="loginForm" class="space-y-4">
+                <input type="text" id="loginUser" placeholder="الاسم أو البريد" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-center">
+                <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-center">
+                <button onclick="handleAuth('login')" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-2xl font-black text-xl shadow-lg shadow-blue-900/40">دخول للمنصة</button>
+            </div>
+
+            <div id="registerForm" class="space-y-4 hidden-section">
+                <input type="text" id="regName" placeholder="الاسم الكامل" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-center">
+                <input type="email" id="regEmail" placeholder="البريد الإلكتروني" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-center">
+                <input type="password" id="regPass" placeholder="كلمة المرور (6+ أرقام)" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-center">
+                <button onclick="handleAuth('register')" class="w-full bg-emerald-600 hover:bg-emerald-500 py-4 rounded-2xl font-black text-xl shadow-lg shadow-emerald-900/40">إنشاء حساب</button>
+            </div>
+            <p id="authError" class="text-red-500 text-xs mt-4 text-center hidden"></p>
+        </div>
+    </section>
+
+    <main id="mainSite" class="hidden-section fade-in">
+        <div class="bg-red-700 text-white text-[10px] md:text-xs py-2 text-center font-bold sticky top-0 z-[100]">
+            ⚠️ تنبيه: المحتوى محمي بحقوق الطبع والنشر لمنصة ينبع التعليمية 2026.
+        </div>
+
+        <nav class="p-4 md:p-6 glass flex justify-between items-center border-b border-white/5">
+            <div class="text-2xl font-black text-blue-500 italic">يـنـبـع</div>
+            <div class="flex items-center gap-4">
+                <span id="userNameDisplay" class="hidden md:block text-xs text-blue-200 bg-blue-900/30 px-3 py-1 rounded-full border border-blue-500/20"></span>
+                <button onclick="logout()" class="text-xs text-gray-400 hover:text-red-500">خروج</button>
+            </div>
+        </nav>
+
+        <section class="max-w-6xl mx-auto p-4 md:p-8">
+            <div class="grid lg:grid-cols-3 gap-6">
+                
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="relative aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl border border-white/5">
+                        <div id="videoOverlay" class="absolute inset-0 z-20 glass flex flex-col items-center justify-center p-6 text-center">
+                            <h2 class="text-2xl md:text-3xl font-black mb-2">الدورة مقفلة 🔒</h2>
+                            <p class="text-gray-400 text-sm mb-6">يرجى إدخال الكود أو التواصل مع الدعم للتفعيل</p>
+                            
+                            <div class="w-full max-w-xs space-y-3">
+                                <input id="couponCode" type="text" placeholder="أدخل الكود (YNB2026)" class="w-full bg-black border border-white/10 p-3 rounded-xl text-center focus:border-blue-500">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="validateCoupon()" class="bg-blue-600 py-3 rounded-xl font-bold hover:bg-blue-500">تفعيل</button>
+                                    <button onclick="openWA()" class="bg-green-600 py-3 rounded-xl font-bold hover:bg-green-500">دعم</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <video id="courseVideo" class="w-full h-full hidden-section" controls playsinline webkit-playsinline controlsList="nodownload">
+                            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                        </video>
+                    </div>
+
+                    <div class="glass p-6 rounded-3xl">
+                        <h2 class="text-xl font-black mb-2">احتراف التجارة والعمل الحر (الإصدار الشامل)</h2>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            في هذا الكورس، سنتناول الجانب العملي بعيداً عن الكلام النظري. ستتعلم كيف تبدأ من الصفر حتى تحقيق أول مبيعة لك.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="glass rounded-3xl overflow-hidden">
+                        <div class="p-4 bg-white/5 font-bold border-b border-white/5">منهج الدورة</div>
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-center gap-3 p-3 bg-blue-600/10 border border-blue-500/20 rounded-xl">
+                                <span class="text-blue-500 font-bold">1.</span>
+                                <span class="text-sm">المقدمة وكسر الحواجز</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 opacity-40 grayscale">
+                                <span class="font-bold">2.</span>
+                                <span class="text-sm">كيف تجد منتجك الأول؟</span>
+                                <span class="mr-auto">🔒</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 opacity-40 grayscale">
+                                <span class="font-bold">3.</span>
+                                <span class="text-sm">أسرار التسويق بالعمولة</span>
+                                <span class="mr-auto">🔒</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-6 rounded-3xl border border-blue-500/20">
+                        <h4 class="text-center text-xs font-bold text-blue-400 mb-4 tracking-widest uppercase">بيانات الدفع</h4>
+                        <div class="space-y-4 text-[10px] md:text-xs">
+                            <div class="bg-black/50 p-3 rounded-xl">
+                                <span class="text-gray-500 block mb-1">الاسم:</span>
+                                <b>عبدالمحسن محمد عبدالمحسن شريف</b>
+                            </div>
+                            <div class="bg-black/50 p-3 rounded-xl">
+                                <span class="text-gray-500 block mb-1">الآيبان:</span>
+                                <b class="font-mono text-blue-200">SA8380000856608013385098</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // بقية السكربت الخاص بك كما هو تماماً لضمان عمل الموقع بنفس المنطق
+        const validCodes = ["YNB2026", "ADMIN100", "SUCCESS"];
+        for(let i=1; i<=100; i++) validCodes.push("YNB" + i.toString().padStart(3, '0'));
+
+        let currentUser = localStorage.getItem('ynb_user');
+
+        function toggleAuth(type) {
+            document.getElementById('loginForm').classList.toggle('hidden-section', type !== 'login');
+            document.getElementById('registerForm').classList.toggle('hidden-section', type === 'login');
+            document.getElementById('loginTab').className = type === 'login' ? 'pb-2 active-tab flex-1' : 'pb-2 text-gray-500 flex-1';
+            document.getElementById('registerTab').className = type !== 'login' ? 'pb-2 active-tab flex-1' : 'pb-2 text-gray-500 flex-1';
+        }
+
+        function handleAuth(mode) {
+            const error = document.getElementById('authError');
+            error.classList.add('hidden');
+            
+            let name = "";
+            if(mode === 'register') {
+                name = document.getElementById('regName').value;
+                const email = document.getElementById('regEmail').value;
+                const pass = document.getElementById('regPass').value;
+                if(name.length < 3 || !email.includes('@') || pass.length < 6) {
+                    error.innerText = "بيانات غير صالحة. تأكد من البريد وكلمة المرور (6+).";
+                    error.classList.remove('hidden');
+                    return;
+                }
+            } else {
+                name = document.getElementById('loginUser').value;
+                const pass = document.getElementById('loginPass').value;
+                if(name.length < 2 || pass.length < 1) {
+                    error.innerText = "يرجى إدخال اسم المستخدم وكلمة المرور";
+                    error.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            localStorage.setItem('ynb_user', name);
+            showSite(name);
+        }
+
+        function showSite(name) {
+            document.getElementById('authPage').classList.add('hidden-section');
+            document.getElementById('mainSite').classList.remove('hidden-section');
+            document.getElementById('userNameDisplay').innerText = "👤 " + name;
+            window.scrollTo(0,0);
+        }
+
+        function validateCoupon() {
+            const code = document.getElementById('couponCode').value.toUpperCase().trim();
+            if(validCodes.includes(code)) {
+                document.getElementById('videoOverlay').classList.add('hidden-section');
+                const v = document.getElementById('courseVideo');
+                v.classList.remove('hidden-section');
+                v.play();
+            } else {
+                alert("عذراً، الكود غير صحيح أو منتهي.");
+            }
+        }
+
+        function openWA() {
+            const phone = "201028371799"; 
+            const name = localStorage.getItem('ynb_user') || "طالب جديد";
+            const msg = `أهلاً يا عبدالمحسن، أنا ${name}. أريد تفعيل حسابي في ينبع.`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function logout() {
+            localStorage.removeItem('ynb_user');
+            location.reload();
+        }
+
+        window.onload = () => {
+            if(currentUser) showSite(currentUser);
+        }
+    </script>
+</body>
+</html>
